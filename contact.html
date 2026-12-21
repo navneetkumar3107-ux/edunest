@@ -1,0 +1,259 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Contact EduNest with questions, suggestions or feedback.">
+<title>Contact Us | EduNest</title>
+
+<style>
+:root {
+    --primary:#102A56;
+    --bg:#F3F5F9;
+    --text:#17243a;
+    --muted:#64748b;
+    --border:#dce2eb;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+header {
+    background:white;
+    padding:18px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+}
+.logo {
+    color:var(--primary);
+    font-size:27px;
+    font-weight:800;
+    text-decoration:none;
+}
+nav {display:flex;gap:24px}
+nav a {
+    text-decoration:none;
+    color:var(--text);
+    font-weight:600;
+}
+nav a:hover {color:var(--primary)}
+.hero {
+    text-align:center;
+    padding:55px 20px 35px;
+    background:linear-gradient(135deg,#fff,#eaf0fa);
+}
+.hero h1 {
+    color:var(--primary);
+    font-size:40px;
+    margin:0 0 12px;
+}
+.hero p {
+    color:var(--muted);
+    line-height:1.6;
+}
+.container {
+    max-width:750px;
+    margin:35px auto 60px;
+    padding:0 20px;
+}
+.panel {
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    border:1px solid var(--border);
+    box-shadow:0 5px 20px rgba(16,42,86,.05);
+}
+.panel h2 {
+    color:var(--primary);
+    margin-top:0;
+}
+.panel p {
+    color:var(--muted);
+    line-height:1.7;
+}
+label {
+    display:block;
+    margin:18px 0 7px;
+    font-weight:600;
+}
+input,textarea {
+    width:100%;
+    padding:13px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:15px;
+    font-family:Arial,sans-serif;
+}
+textarea {
+    min-height:140px;
+    resize:vertical;
+}
+input:focus,textarea:focus {
+    outline:2px solid #9bb8e5;
+    border-color:var(--primary);
+}
+button {
+    width:100%;
+    margin-top:20px;
+    padding:14px;
+    border:none;
+    border-radius:8px;
+    background:var(--primary);
+    color:white;
+    font-size:16px;
+    font-weight:700;
+    cursor:pointer;
+}
+button:hover {background:#1b4078}
+.note {
+    font-size:13px;
+    margin-top:15px;
+}
+footer {
+    background:var(--primary);
+    color:white;
+    text-align:center;
+    padding:25px 15px;
+}
+footer a {
+    color:white;
+    text-decoration:none;
+    margin:0 9px;
+    font-size:14px;
+}
+footer p {font-size:13px}
+@media(max-width:600px) {
+    header {
+        flex-direction:column;
+        gap:15px;
+    }
+    nav {
+        gap:14px;
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+    .hero h1 {font-size:34px}
+    .panel {padding:22px}
+}
+</style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="about.html">About Us</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Contact Us</h1>
+    <p>Have a question, suggestion or feedback? We'd love to hear from you.</p>
+</section>
+
+<main class="container">
+<section class="panel">
+
+    <h2>Send Us a Message</h2>
+
+    <p>
+        Use the form below to prepare an email to the EduNest team.
+        We welcome suggestions and reports about problems with our tools.
+    </p>
+
+    <form id="contactForm">
+
+        <label for="name">Your Name</label>
+        <input type="text" id="name"
+               maxlength="80"
+               placeholder="Enter your name" required>
+
+        <label for="email">Your Email</label>
+        <input type="email" id="email"
+               maxlength="120"
+               placeholder="Enter your email address" required>
+
+        <label for="subject">Subject</label>
+        <input type="text" id="subject"
+               maxlength="120"
+               placeholder="What is your message about?" required>
+
+        <label for="message">Your Message</label>
+        <textarea id="message"
+                  maxlength="3000"
+                  placeholder="Write your message here..."
+                  required></textarea>
+
+        <button type="submit">Prepare Email</button>
+
+    </form>
+
+    <p class="note">
+        Your email application will open with your message prepared.
+        Nothing is sent automatically by this website.
+    </p>
+
+    <p class="note">
+        You can also contact us directly at:
+        <strong>edunest2112@gmail.com</strong>
+    </p>
+
+</section>
+</main>
+
+<footer>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+    </div>
+    <p>© 2026 EduNest. All rights reserved.</p>
+</footer>
+
+<script>
+const contactForm = document.getElementById("contactForm");
+
+contactForm.addEventListener("submit",function(event) {
+
+    event.preventDefault();
+
+    const name = document.getElementById("name").value.trim();
+    const email = document.getElementById("email").value.trim();
+    const subject = document.getElementById("subject").value.trim();
+    const message = document.getElementById("message").value.trim();
+
+    if (!name || !email || !subject || !message) {
+        alert("Please complete all fields.");
+        return;
+    }
+
+    const recipient = "edunest2112@gmail.com";
+
+    const body =
+        "Name: " + name + "\n" +
+        "Email: " + email + "\n\n" +
+        message;
+
+    const mailtoLink =
+        "mailto:" + recipient +
+        "?subject=" + encodeURIComponent(subject) +
+        "&body=" + encodeURIComponent(body);
+
+    window.location.href = mailtoLink;
+
+});
+</script>
+
+</body>
+</html>

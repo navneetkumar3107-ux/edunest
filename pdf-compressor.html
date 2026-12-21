@@ -1,0 +1,523 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Compressor | EduNest</title>
+<style>
+:root {
+    --primary: #102A56;
+    --primary-hover: #193d75;
+    --background: #F3F5F9;
+    --white: #FFFFFF;
+    --text: #17243a;
+    --muted: #667085;
+    --border: #dce2eb;
+    --success: #16834a;
+    --danger: #c0392b;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--background);
+    color: var(--text);
+}
+header {
+    background: var(--white);
+    border-bottom: 1px solid var(--border);
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+.logo {
+    color: var(--primary);
+    font-size: 28px;
+    font-weight: 800;
+    letter-spacing: -1px;
+    text-decoration: none;
+}
+nav { display: flex; gap: 24px; }
+nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+}
+nav a:hover { color: var(--primary); }
+main {
+    max-width: 1050px;
+    margin: 42px auto;
+    padding: 0 20px;
+}
+.breadcrumb {
+    color: var(--muted);
+    font-size: 14px;
+    margin-bottom: 20px;
+}
+.breadcrumb a {
+    color: var(--primary);
+    text-decoration: none;
+}
+.intro { margin-bottom: 28px; }
+.tag {
+    display: inline-block;
+    background: #e5ecf8;
+    color: var(--primary);
+    padding: 7px 13px;
+    border-radius: 20px;
+    font-size: 13px;
+    font-weight: 700;
+}
+h1 {
+    color: var(--primary);
+    font-size: 38px;
+    margin: 15px 0 10px;
+}
+.intro p {
+    color: var(--muted);
+    line-height: 1.7;
+    max-width: 700px;
+}
+.layout {
+    display: grid;
+    grid-template-columns: 1.5fr 1fr;
+    gap: 22px;
+    align-items: start;
+}
+.panel {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 26px;
+    box-shadow: 0 8px 25px rgba(16,42,86,0.05);
+}
+.panel h2 {
+    color: var(--primary);
+    font-size: 21px;
+    margin: 0 0 22px;
+}
+label {
+    display: block;
+    font-weight: 700;
+    margin: 18px 0 9px;
+}
+input[type="file"], select, input[type="number"] {
+    width: 100%;
+    padding: 13px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    background: white;
+    font-size: 15px;
+}
+input:focus, select:focus {
+    outline: 2px solid #b7c9e8;
+    border-color: var(--primary);
+}
+.help {
+    color: var(--muted);
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 7px;
+}
+button {
+    border: none;
+    background: var(--primary);
+    color: white;
+    padding: 14px 20px;
+    border-radius: 9px;
+    font-size: 15px;
+    font-weight: 700;
+    cursor: pointer;
+    width: 100%;
+    margin-top: 22px;
+}
+button:hover { background: var(--primary-hover); }
+button:disabled {
+    opacity: .55;
+    cursor: not-allowed;
+}
+.result {
+    display: none;
+    margin-top: 22px;
+    padding: 18px;
+    border-radius: 11px;
+    background: #f0f5fc;
+    border: 1px solid #d5e1f3;
+    line-height: 1.8;
+}
+.result strong { color: var(--primary); }
+.status {
+    margin-top: 16px;
+    font-size: 14px;
+    line-height: 1.6;
+    color: var(--muted);
+    overflow-wrap: anywhere;
+}
+.download {
+    display: none;
+    text-align: center;
+    background: var(--success);
+    color: white;
+    text-decoration: none;
+    padding: 13px;
+    border-radius: 9px;
+    font-weight: 700;
+    margin-top: 14px;
+}
+.download:hover { background: #116c3d; }
+.info-card {
+    background: var(--white);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 24px;
+    margin-bottom: 18px;
+}
+.info-card h3 {
+    color: var(--primary);
+    margin: 0 0 12px;
+}
+.info-card p, .info-card li {
+    color: var(--muted);
+    line-height: 1.7;
+    font-size: 14px;
+}
+.info-card ul { padding-left: 20px; }
+.warning {
+    background: #fff8e8;
+    border: 1px solid #f1dfb5;
+    border-radius: 10px;
+    padding: 14px;
+    color: #76551a;
+    font-size: 13px;
+    line-height: 1.6;
+    margin-top: 18px;
+}
+footer {
+    text-align: center;
+    padding: 28px 15px;
+    margin-top: 50px;
+    background: var(--white);
+    color: var(--muted);
+    border-top: 1px solid var(--border);
+    font-size: 14px;
+}
+@media(max-width: 750px) {
+    header { padding: 16px 5%; }
+    nav { gap: 14px; }
+    .layout { grid-template-columns: 1fr; }
+    h1 { font-size: 31px; }
+}
+@media(max-width: 450px) {
+    header { flex-direction: column; }
+    nav { flex-wrap: wrap; justify-content: center; }
+    main { margin-top: 28px; }
+    .panel { padding: 20px; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#about">About</a>
+    </nav>
+</header>
+
+<main>
+    <div class="breadcrumb">
+        <a href="index.html">Home</a> / PDF Compressor
+    </div>
+
+    <section class="intro">
+        <span class="tag">FREE PDF TOOL</span>
+        <h1>PDF Compressor</h1>
+        <p>Reduce the file size of your PDF documents directly in your browser. Choose a compression level or set a target file size.</p>
+    </section>
+
+    <div class="layout">
+        <section class="panel">
+            <h2>Compress your PDF</h2>
+
+            <label for="pdfFile">Select PDF file</label>
+            <input type="file" id="pdfFile" accept=".pdf,application/pdf">
+            <p class="help">Select one PDF file from your device.</p>
+
+            <label for="quality">Compression level</label>
+            <select id="quality">
+                <option value="low">Low compression — better image quality</option>
+                <option value="medium" selected>Medium compression — balanced</option>
+                <option value="high">High compression — smaller file</option>
+            </select>
+
+            <label for="targetSize">Target file size (optional, KB)</label>
+            <input type="number" id="targetSize" min="1" placeholder="Example: 500">
+            <p class="help">Leave blank to use only the selected compression level. The target size cannot be guaranteed.</p>
+
+            <button id="compressBtn" onclick="compressPDF()">Compress PDF</button>
+
+            <div class="status" id="status" aria-live="polite"></div>
+
+            <div class="result" id="result"></div>
+
+            <a id="downloadLink" class="download" download="EduNest-Compressed.pdf">Download Compressed PDF</a>
+
+            <div class="warning">
+                Important: This tool converts PDF pages into images during compression. Text may no longer be selectable or searchable, and image quality may decrease. Your PDF is processed in your browser.
+            </div>
+        </section>
+
+        <aside>
+            <div class="info-card">
+                <h3>How to use</h3>
+                <ul>
+                    <li>Select your PDF file.</li>
+                    <li>Choose a compression level.</li>
+                    <li>Optionally enter a target size in KB.</li>
+                    <li>Click Compress PDF.</li>
+                    <li>Download your compressed file.</li>
+                </ul>
+            </div>
+
+            <div class="info-card">
+                <h3>Compression levels</h3>
+                <p><strong>Low:</strong> Prioritises clearer page images.</p>
+                <p><strong>Medium:</strong> Balances image quality and file size.</p>
+                <p><strong>High:</strong> Prioritises a smaller file, with a greater chance of quality loss.</p>
+            </div>
+
+            <div class="info-card">
+                <h3>Good to know</h3>
+                <p>Results depend on the original PDF. Some PDFs may become only slightly smaller, and some may even become larger after conversion.</p>
+            </div>
+        </aside>
+    </div>
+</main>
+
+<footer>
+    © 2026 EduNest. Built to make student life easier.
+</footer>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+
+<script>
+pdfjsLib.GlobalWorkerOptions.workerSrc =
+    "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+
+let downloadURL = null;
+
+async function compressPDF() {
+    const fileInput = document.getElementById("pdfFile");
+    const qualityChoice = document.getElementById("quality").value;
+    const targetInput = document.getElementById("targetSize").value;
+    const button = document.getElementById("compressBtn");
+    const status = document.getElementById("status");
+    const result = document.getElementById("result");
+    const downloadLink = document.getElementById("downloadLink");
+
+    result.style.display = "none";
+    downloadLink.style.display = "none";
+    status.textContent = "";
+
+    if (!fileInput.files.length) {
+        status.textContent = "Please select a PDF file first.";
+        return;
+    }
+
+    const file = fileInput.files[0];
+
+    if (file.type !== "application/pdf" && !file.name.toLowerCase().endsWith(".pdf")) {
+        status.textContent = "Please select a valid PDF file.";
+        return;
+    }
+
+    const targetKB = targetInput.trim() === "" ? null : Number(targetInput);
+
+    if (targetKB !== null && (!Number.isFinite(targetKB) || targetKB <= 0)) {
+        status.textContent = "Please enter a valid target size greater than zero.";
+        return;
+    }
+
+    const settings = {
+        low: { scale: 1.5, qualities: [0.78, 0.70, 0.62, 0.55] },
+        medium: { scale: 1.2, qualities: [0.65, 0.55, 0.45, 0.35] },
+        high: { scale: 0.9, qualities: [0.50, 0.40, 0.30, 0.22] }
+    };
+
+    button.disabled = true;
+    button.textContent = "Compressing...";
+    status.textContent = "Loading PDF. Please wait...";
+
+    try {
+        const originalBytes = await file.arrayBuffer();
+
+        const loadingTask = pdfjsLib.getDocument({
+            data: new Uint8Array(originalBytes)
+        });
+
+        const pdf = await loadingTask.promise;
+        const pages = [];
+
+        for (let pageNumber = 1; pageNumber <= pdf.numPages; pageNumber++) {
+            status.textContent = `Preparing page ${pageNumber} of ${pdf.numPages}...`;
+
+            const page = await pdf.getPage(pageNumber);
+            const viewport = page.getViewport({ scale: 1 });
+            const canvas = document.createElement("canvas");
+            const context = canvas.getContext("2d");
+
+            if (!context) {
+                throw new Error("Your browser could not create a canvas for processing.");
+            }
+
+            pages.push({
+                page,
+                width: viewport.width,
+                height: viewport.height
+            });
+
+            canvas.width = 0;
+            canvas.height = 0;
+        }
+
+        const setting = settings[qualityChoice];
+        const qualities = setting.qualities;
+        let bestBytes = null;
+        let bestSize = Infinity;
+        let targetReached = false;
+
+        for (const imageQuality of qualities) {
+            status.textContent = `Compressing PDF using ${qualityChoice} compression...`;
+
+            const outputPDF = await PDFLib.PDFDocument.create();
+
+            for (let i = 0; i < pages.length; i++) {
+                status.textContent = `Processing page ${i + 1} of ${pages.length}...`;
+
+                const pageData = pages[i];
+                const viewport = pageData.page.getViewport({
+                    scale: setting.scale
+                });
+
+                const canvas = document.createElement("canvas");
+                canvas.width = Math.ceil(viewport.width);
+                canvas.height = Math.ceil(viewport.height);
+
+                const context = canvas.getContext("2d", {
+                    alpha: false
+                });
+
+                if (!context) {
+                    throw new Error("Could not process a PDF page.");
+                }
+
+                context.fillStyle = "#ffffff";
+                context.fillRect(0, 0, canvas.width, canvas.height);
+
+                await pageData.page.render({
+                    canvasContext: context,
+                    viewport: viewport
+                }).promise;
+
+                const imageBlob = await new Promise((resolve, reject) => {
+                    canvas.toBlob(blob => {
+                        if (blob) resolve(blob);
+                        else reject(new Error("Could not convert a page image."));
+                    }, "image/jpeg", imageQuality);
+                });
+
+                const imageBytes = await imageBlob.arrayBuffer();
+                const embeddedImage = await outputPDF.embedJpg(imageBytes);
+
+                const newPage = outputPDF.addPage([
+                    pageData.width,
+                    pageData.height
+                ]);
+
+                newPage.drawImage(embeddedImage, {
+                    x: 0,
+                    y: 0,
+                    width: pageData.width,
+                    height: pageData.height
+                });
+
+                canvas.width = 0;
+                canvas.height = 0;
+            }
+
+            const compressedBytes = await outputPDF.save();
+            const currentSize = compressedBytes.length;
+
+            if (currentSize < bestSize) {
+                bestBytes = compressedBytes;
+                bestSize = currentSize;
+            }
+
+            if (targetKB !== null && currentSize <= targetKB * 1024) {
+                bestBytes = compressedBytes;
+                bestSize = currentSize;
+                targetReached = true;
+                break;
+            }
+        }
+
+        if (!bestBytes) {
+            throw new Error("Compression could not produce a PDF.");
+        }
+
+        const compressedBlob = new Blob([bestBytes], {
+            type: "application/pdf"
+        });
+
+        if (downloadURL) {
+            URL.revokeObjectURL(downloadURL);
+        }
+
+        downloadURL = URL.createObjectURL(compressedBlob);
+        downloadLink.href = downloadURL;
+
+        const originalKB = file.size / 1024;
+        const newKB = bestSize / 1024;
+        const reduction = ((file.size - bestSize) / file.size) * 100;
+
+        result.innerHTML = `
+            <strong>Compression completed!</strong><br>
+            Original size: ${originalKB.toFixed(2)} KB<br>
+            New size: ${newKB.toFixed(2)} KB<br>
+            ${
+                reduction >= 0
+                ? `Size reduced by: ${reduction.toFixed(2)}%`
+                : `File size increased by: ${Math.abs(reduction).toFixed(2)}%`
+            }<br>
+            ${
+                targetKB !== null
+                ? (targetReached
+                    ? "Your target size was reached."
+                    : "Your target size could not be reached with the selected settings.")
+                : "Compression finished using your selected level."
+            }
+        `;
+
+        result.style.display = "block";
+        downloadLink.style.display = "block";
+        status.textContent = "Your compressed PDF is ready.";
+
+    } catch (error) {
+        console.error(error);
+        status.textContent =
+            "Something went wrong: " + (error.message || "Please try another PDF.");
+    } finally {
+        button.disabled = false;
+        button.textContent = "Compress PDF";
+    }
+}
+</script>
+
+</body>
+</html>

@@ -1,0 +1,187 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="description" content="Learn about EduNest, a student-focused platform offering useful academic tools and productivity resources.">
+<title>About Us | EduNest</title>
+<style>
+:root {
+    --primary:#102A56;
+    --bg:#F3F5F9;
+    --text:#17243a;
+    --muted:#64748b;
+    --border:#dce2eb;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+header {
+    background:white;
+    padding:18px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+}
+.logo {
+    color:var(--primary);
+    font-size:27px;
+    font-weight:800;
+    text-decoration:none;
+}
+nav {display:flex;gap:24px}
+nav a {
+    text-decoration:none;
+    color:var(--text);
+    font-weight:600;
+}
+nav a:hover {color:var(--primary)}
+.hero {
+    text-align:center;
+    padding:65px 20px;
+    background:linear-gradient(135deg,#fff,#eaf0fa);
+}
+.hero h1 {
+    color:var(--primary);
+    font-size:42px;
+    margin:0 0 12px;
+}
+.hero p {
+    color:var(--muted);
+    font-size:17px;
+}
+.container {
+    max-width:900px;
+    margin:40px auto 65px;
+    padding:0 20px;
+}
+.card {
+    background:white;
+    padding:30px;
+    border-radius:15px;
+    border:1px solid var(--border);
+    margin-bottom:22px;
+    box-shadow:0 5px 20px rgba(16,42,86,.04);
+}
+.card h2 {
+    color:var(--primary);
+    margin-top:0;
+}
+.card p {
+    color:var(--muted);
+    line-height:1.8;
+}
+footer {
+    background:var(--primary);
+    color:white;
+    text-align:center;
+    padding:25px 15px;
+}
+footer a {
+    color:white;
+    text-decoration:none;
+    margin:0 9px;
+    font-size:14px;
+}
+footer p {font-size:13px}
+@media(max-width:600px) {
+    header {
+        flex-direction:column;
+        gap:15px;
+    }
+    nav {
+        gap:14px;
+        flex-wrap:wrap;
+        justify-content:center;
+    }
+    .hero h1 {font-size:34px}
+    .card {padding:22px}
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="about.html">About Us</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>About EduNest</h1>
+    <p>A simpler way to organise your student life.</p>
+</section>
+
+<main class="container">
+
+<section class="card">
+    <h2>Who We Are</h2>
+    <p>
+        EduNest is a student-focused online platform designed to make
+        everyday academic tasks simpler and more convenient.
+        We aim to bring useful tools and productivity resources together
+        in one easy-to-use place.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Our Mission</h2>
+    <p>
+        Our mission is to help students save time, stay organised and
+        manage their academic activities more efficiently.
+        We believe that useful digital tools should be simple,
+        accessible and easy to understand.
+    </p>
+</section>
+
+<section class="card">
+    <h2>What EduNest Offers</h2>
+    <p>
+        EduNest provides student utilities such as percentage and CGPA
+        calculators, attendance calculators, study planning tools,
+        exam countdowns, and PDF and image utilities.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Our Approach</h2>
+    <p>
+        We aim to make our tools easy to use, practical and accessible
+        across desktop and mobile devices. We continuously work to
+        improve the website and make the experience better for visitors.
+    </p>
+</section>
+
+<section class="card">
+    <h2>Contact Us</h2>
+    <p>
+        Have a suggestion, question or feedback?
+        We would be happy to hear from you.
+        Please visit our <a href="contact.html">Contact Us</a> page.
+    </p>
+</section>
+
+</main>
+
+<footer>
+    <div>
+        <a href="index.html">Home</a>
+        <a href="about.html">About Us</a>
+        <a href="contact.html">Contact Us</a>
+        <a href="privacy.html">Privacy Policy</a>
+        <a href="terms.html">Terms & Conditions</a>
+    </div>
+    <p>© 2026 EduNest. All rights reserved.</p>
+</footer>
+
+</body>
+</html>

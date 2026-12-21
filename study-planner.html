@@ -1,0 +1,428 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Study Planner | EduNest</title>
+<style>
+:root {
+    --primary: #102A56;
+    --hover: #1b4078;
+    --bg: #F3F5F9;
+    --white: #fff;
+    --text: #17243a;
+    --muted: #64748b;
+    --border: #dce2eb;
+}
+* { box-sizing: border-box; }
+body {
+    margin: 0;
+    font-family: Arial, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+}
+header {
+    background: var(--white);
+    padding: 18px 7%;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid var(--border);
+}
+.logo {
+    color: var(--primary);
+    font-size: 27px;
+    font-weight: 800;
+    text-decoration: none;
+}
+nav { display: flex; gap: 24px; }
+nav a {
+    color: var(--text);
+    text-decoration: none;
+    font-weight: 600;
+}
+nav a:hover { color: var(--hover); }
+.hero {
+    text-align: center;
+    padding: 45px 20px 25px;
+}
+.hero h1 {
+    color: var(--primary);
+    font-size: 38px;
+    margin-bottom: 10px;
+}
+.hero p { color: var(--muted); }
+.container {
+    max-width: 1050px;
+    margin: 20px auto 60px;
+    padding: 0 20px;
+}
+.layout {
+    display: grid;
+    grid-template-columns: 0.9fr 1.1fr;
+    gap: 22px;
+}
+.panel {
+    background: white;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 25px;
+    box-shadow: 0 5px 20px rgba(16,42,86,.05);
+}
+.panel h2 {
+    color: var(--primary);
+    margin-top: 0;
+}
+label {
+    display: block;
+    margin: 16px 0 7px;
+    font-weight: 600;
+}
+input, select {
+    width: 100%;
+    padding: 12px;
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    font-size: 15px;
+    background: white;
+}
+input:focus, select:focus {
+    outline: 2px solid #9bb8e5;
+    border-color: var(--primary);
+}
+button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 16px;
+    cursor: pointer;
+    font-weight: 700;
+    font-size: 14px;
+}
+.primary {
+    background: var(--primary);
+    color: white;
+    width: 100%;
+    margin-top: 20px;
+}
+.primary:hover { background: var(--hover); }
+.session {
+    border: 1px solid var(--border);
+    border-left: 5px solid var(--primary);
+    padding: 16px;
+    border-radius: 10px;
+    margin-bottom: 13px;
+    background: #fff;
+}
+.session h3 {
+    margin: 0 0 8px;
+    color: var(--primary);
+}
+.session p {
+    margin: 5px 0;
+    color: var(--muted);
+    font-size: 14px;
+}
+.actions {
+    display: flex;
+    gap: 8px;
+    margin-top: 12px;
+}
+.edit {
+    background: #e8eef8;
+    color: var(--primary);
+}
+.delete {
+    background: #feecec;
+    color: #b42318;
+}
+.empty {
+    color: var(--muted);
+    text-align: center;
+    padding: 35px 10px;
+}
+.message {
+    margin-top: 12px;
+    font-size: 14px;
+    color: #b42318;
+}
+.saved {
+    color: #16804a;
+    font-size: 13px;
+    margin-top: 15px;
+}
+footer {
+    background: var(--primary);
+    color: white;
+    text-align: center;
+    padding: 22px;
+}
+@media(max-width:750px) {
+    header { padding: 16px 5%; }
+    nav { gap: 12px; }
+    .layout { grid-template-columns: 1fr; }
+    .hero h1 { font-size: 32px; }
+}
+@media(max-width:450px) {
+    header { flex-direction: column; gap: 14px; }
+    nav { flex-wrap: wrap; justify-content: center; }
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#about">About</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Study Planner</h1>
+    <p>Organise your weekly study sessions and stay consistent.</p>
+</section>
+
+<main class="container">
+<div class="layout">
+
+<section class="panel">
+    <h2 id="formTitle">Add Study Session</h2>
+
+    <form id="plannerForm">
+        <label for="subject">Subject</label>
+        <input type="text" id="subject" placeholder="e.g. Mathematics" maxlength="60" required>
+
+        <label for="day">Day</label>
+        <select id="day" required>
+            <option value="">Select a day</option>
+            <option>Monday</option>
+            <option>Tuesday</option>
+            <option>Wednesday</option>
+            <option>Thursday</option>
+            <option>Friday</option>
+            <option>Saturday</option>
+            <option>Sunday</option>
+        </select>
+
+        <label for="startTime">Start Time</label>
+        <input type="time" id="startTime" required>
+
+        <label for="endTime">End Time</label>
+        <input type="time" id="endTime" required>
+
+        <button type="submit" class="primary" id="submitBtn">Add Session</button>
+        <button type="button" class="edit" id="cancelBtn" style="display:none;width:100%;margin-top:10px;">Cancel Edit</button>
+        <div class="message" id="message" role="alert"></div>
+    </form>
+
+    <p class="saved">✓ Your sessions are automatically saved in this browser.</p>
+</section>
+
+<section class="panel">
+    <h2>Your Weekly Schedule</h2>
+    <p style="color:#64748b;font-size:14px;">Your sessions are arranged by day and starting time.</p>
+    <div id="sessionList"></div>
+</section>
+
+</div>
+</main>
+
+<footer>
+    <p>© 2026 EduNest. Your Student Companion.</p>
+</footer>
+
+<script>
+const STORAGE_KEY = "edunestStudySessions";
+const days = ["Monday","Tuesday","Wednesday","Thursday","Friday","Saturday","Sunday"];
+
+let sessions = [];
+let editingId = null;
+
+const form = document.getElementById("plannerForm");
+const subjectInput = document.getElementById("subject");
+const dayInput = document.getElementById("day");
+const startInput = document.getElementById("startTime");
+const endInput = document.getElementById("endTime");
+const list = document.getElementById("sessionList");
+const message = document.getElementById("message");
+
+function loadSessions() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : [];
+        sessions = Array.isArray(parsed) ? parsed.filter(s =>
+            s && typeof s.id === "string" &&
+            typeof s.subject === "string" &&
+            days.includes(s.day) &&
+            typeof s.start === "string" &&
+            typeof s.end === "string"
+        ) : [];
+    } catch {
+        sessions = [];
+    }
+}
+
+function saveSessions() {
+    try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions));
+    } catch {
+        message.textContent = "Could not save data. Check your browser storage settings.";
+    }
+}
+
+function timeToMinutes(time) {
+    const [hours, minutes] = time.split(":").map(Number);
+    return hours * 60 + minutes;
+}
+
+function hasOverlap(day, start, end, ignoredId = null) {
+    const newStart = timeToMinutes(start);
+    const newEnd = timeToMinutes(end);
+
+    return sessions.some(session => {
+        if (session.day !== day || session.id === ignoredId) return false;
+
+        const oldStart = timeToMinutes(session.start);
+        const oldEnd = timeToMinutes(session.end);
+
+        return newStart < oldEnd && newEnd > oldStart;
+    });
+}
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g, char => ({
+        "&": "&amp;",
+        "<": "&lt;",
+        ">": "&gt;",
+        '"': "&quot;",
+        "'": "&#039;"
+    })[char]);
+}
+
+function renderSessions() {
+    list.innerHTML = "";
+
+    sessions.sort((a,b) =>
+        days.indexOf(a.day) - days.indexOf(b.day) ||
+        a.start.localeCompare(b.start)
+    );
+
+    if (sessions.length === 0) {
+        list.innerHTML = '<div class="empty">No study sessions yet.<br>Add your first session!</div>';
+        return;
+    }
+
+    sessions.forEach(session => {
+        const card = document.createElement("div");
+        card.className = "session";
+
+        card.innerHTML = `
+            <h3>${escapeHTML(session.subject)}</h3>
+            <p><strong>${escapeHTML(session.day)}</strong></p>
+            <p>${escapeHTML(session.start)} – ${escapeHTML(session.end)}</p>
+            <div class="actions">
+                <button class="edit" data-action="edit" data-id="${session.id}">Edit</button>
+                <button class="delete" data-action="delete" data-id="${session.id}">Delete</button>
+            </div>
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+form.addEventListener("submit", function(event) {
+    event.preventDefault();
+    message.textContent = "";
+
+    const subject = subjectInput.value.trim();
+    const day = dayInput.value;
+    const start = startInput.value;
+    const end = endInput.value;
+
+    if (!subject || !day || !start || !end) {
+        message.textContent = "Please complete all fields.";
+        return;
+    }
+
+    if (timeToMinutes(end) <= timeToMinutes(start)) {
+        message.textContent = "End time must be later than start time.";
+        return;
+    }
+
+    if (hasOverlap(day, start, end, editingId)) {
+        message.textContent = "This session overlaps with another session on the same day.";
+        return;
+    }
+
+    if (editingId) {
+        const session = sessions.find(s => s.id === editingId);
+        if (session) {
+            session.subject = subject;
+            session.day = day;
+            session.start = start;
+            session.end = end;
+        }
+    } else {
+        sessions.push({
+            id: Date.now().toString() + Math.random().toString(36).slice(2),
+            subject, day, start, end
+        });
+    }
+
+    saveSessions();
+    resetForm();
+    renderSessions();
+});
+
+list.addEventListener("click", function(event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const action = button.dataset.action;
+    const session = sessions.find(s => s.id === id);
+
+    if (!session) return;
+
+    if (action === "delete") {
+        if (!confirm("Delete this study session?")) return;
+        sessions = sessions.filter(s => s.id !== id);
+        if (editingId === id) resetForm();
+        saveSessions();
+        renderSessions();
+    }
+
+    if (action === "edit") {
+        editingId = id;
+        subjectInput.value = session.subject;
+        dayInput.value = session.day;
+        startInput.value = session.start;
+        endInput.value = session.end;
+
+        document.getElementById("formTitle").textContent = "Edit Study Session";
+        document.getElementById("submitBtn").textContent = "Save Changes";
+        document.getElementById("cancelBtn").style.display = "block";
+        message.textContent = "";
+        window.scrollTo({top: 0, behavior: "smooth"});
+    }
+});
+
+function resetForm() {
+    form.reset();
+    editingId = null;
+    document.getElementById("formTitle").textContent = "Add Study Session";
+    document.getElementById("submitBtn").textContent = "Add Session";
+    document.getElementById("cancelBtn").style.display = "none";
+    message.textContent = "";
+}
+
+document.getElementById("cancelBtn").addEventListener("click", resetForm);
+
+loadSessions();
+renderSessions();
+</script>
+</body>
+</html>

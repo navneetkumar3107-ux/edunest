@@ -1,0 +1,657 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculate your current attendance percentage and find out how many classes you need to attend with EduNest.">
+    <title>Attendance Calculator | EduNest</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #102A56;
+            --primary-hover: #1B417A;
+            --background: #F3F5F9;
+            --white: #FFFFFF;
+            --text: #172033;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --success: #15803D;
+            --danger: #B91C1C;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+
+        header {
+            background: white;
+            padding: 19px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        nav a {
+            color: #334155;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: var(--primary-hover);
+        }
+
+        /* MAIN PAGE */
+
+        .page {
+            max-width: 1050px;
+            margin: auto;
+            padding: 35px 20px 70px;
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #E5ECF7;
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .page-heading h1 {
+            font-size: 38px;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            max-width: 600px;
+            margin: auto;
+        }
+
+        /* LAYOUT */
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .calculator-card,
+        .info-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(16, 42, 86, 0.05);
+        }
+
+        .calculator-card h2,
+        .info-card h2 {
+            color: var(--primary);
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 25px;
+        }
+
+        /* INPUTS */
+
+        .input-group {
+            margin-bottom: 21px;
+        }
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 14px;
+            border: 1px solid #CBD5E1;
+            border-radius: 9px;
+            font-size: 16px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.1);
+        }
+
+        .input-hint {
+            font-size: 12px;
+            color: var(--muted);
+            margin-top: 6px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            font-weight: bold;
+            border: none;
+            border-radius: 9px;
+            cursor: pointer;
+            transition: 0.2s ease;
+        }
+
+        .calculate-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* RESULTS */
+
+        .error-message {
+            display: none;
+            margin-top: 18px;
+            padding: 12px;
+            border-radius: 8px;
+            color: var(--danger);
+            background: #FEF2F2;
+            font-size: 14px;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        .results {
+            display: none;
+            margin-top: 25px;
+        }
+
+        .results.show {
+            display: block;
+        }
+
+        .attendance-highlight {
+            background: #ECFDF3;
+            border: 1px solid #BBF7D0;
+            border-radius: 13px;
+            padding: 22px;
+            text-align: center;
+            margin-bottom: 16px;
+        }
+
+        .attendance-highlight .label {
+            color: #166534;
+            font-size: 14px;
+            font-weight: bold;
+        }
+
+        .attendance-value {
+            color: var(--success);
+            font-size: 40px;
+            font-weight: 800;
+            margin: 5px 0;
+        }
+
+        .attendance-status {
+            color: #166534;
+            font-size: 13px;
+        }
+
+        .result-item {
+            padding: 17px;
+            border: 1px solid var(--border);
+            border-radius: 10px;
+            margin-bottom: 12px;
+        }
+
+        .result-item h3 {
+            color: var(--primary);
+            font-size: 15px;
+            margin-bottom: 6px;
+        }
+
+        .result-item p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        /* INFORMATION */
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-section h3 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .info-section p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .formula {
+            background: #F3F5F9;
+            padding: 15px;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 10px;
+            font-size: 13px;
+        }
+
+        .example {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: var(--primary);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        footer p {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 750px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 9px;
+            }
+
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .page {
+                padding: 25px 14px 50px;
+            }
+
+            .calculator-card,
+            .info-card {
+                padding: 22px 18px;
+            }
+
+            .page-heading h1 {
+                font-size: 28px;
+            }
+
+            .attendance-value {
+                font-size: 35px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest.</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#about">About</a>
+    </nav>
+</header>
+
+<main class="page">
+
+    <div class="breadcrumb">
+        <a href="index.html">Home</a> /
+        <a href="index.html#tools">Calculators</a> /
+        Attendance Calculator
+    </div>
+
+    <div class="page-heading">
+        <span class="tag">STUDENT CALCULATOR</span>
+        <h1>Attendance Calculator</h1>
+        <p>
+            Track your attendance, check your current percentage,
+            and find out how many classes you need to attend.
+        </p>
+    </div>
+
+    <div class="main-layout">
+
+        <section class="calculator-card">
+
+            <h2>Calculate Your Attendance</h2>
+
+            <p class="card-description">
+                Enter your class details below to check your attendance.
+            </p>
+
+            <div class="input-group">
+                <label for="attended">Classes Attended</label>
+                <input
+                    type="number"
+                    id="attended"
+                    min="0"
+                    step="1"
+                    placeholder="Example: 60"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="total">Total Classes Conducted</label>
+                <input
+                    type="number"
+                    id="total"
+                    min="1"
+                    step="1"
+                    placeholder="Example: 80"
+                >
+            </div>
+
+            <div class="input-group">
+                <label for="required">Required Attendance (%)</label>
+                <input
+                    type="number"
+                    id="required"
+                    min="1"
+                    max="100"
+                    step="0.1"
+                    value="75"
+                >
+                <p class="input-hint">
+                    Default requirement is 75%. Change it if your institution has a different rule.
+                </p>
+            </div>
+
+            <button class="calculate-btn" onclick="calculateAttendance()">
+                Calculate Attendance
+            </button>
+
+            <div class="error-message" id="errorMessage" role="alert"></div>
+
+            <div class="results" id="results" aria-live="polite">
+
+                <div class="attendance-highlight">
+                    <div class="label">YOUR CURRENT ATTENDANCE</div>
+                    <div class="attendance-value" id="attendanceValue">0%</div>
+                    <div class="attendance-status" id="attendanceStatus"></div>
+                </div>
+
+                <div class="result-item">
+                    <h3>Classes Needed to Reach Your Target</h3>
+                    <p id="classesNeeded"></p>
+                </div>
+
+                <div class="result-item">
+                    <h3>Classes You Can Miss</h3>
+                    <p id="classesCanMiss"></p>
+                </div>
+
+            </div>
+
+        </section>
+
+        <aside class="info-card">
+
+            <div class="info-section">
+                <h2>How It Works</h2>
+                <p>
+                    This calculator compares the classes you attended
+                    with the total classes conducted to calculate
+                    your current attendance percentage.
+                </p>
+            </div>
+
+            <div class="info-section">
+                <h3>Attendance Formula</h3>
+                <div class="formula">
+                    Attendance = (Attended Classes ÷ Total Classes) × 100
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Example</h3>
+                <div class="example">
+                    Classes attended: 60<br>
+                    Total classes: 80<br>
+                    Required attendance: 75%<br><br>
+                    Current attendance = (60 ÷ 80) × 100<br>
+                    <strong>Attendance = 75%</strong>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Important Note</h3>
+                <p>
+                    The results assume each future class has equal weight.
+                    Your institution's attendance policy may include
+                    additional rules or exemptions. Always verify your
+                    official attendance record.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <a href="index.html" class="back-link">
+        ← Back to EduNest Home
+    </a>
+
+</main>
+
+<footer>
+    <p>© 2026 EduNest. Built to make student life easier.</p>
+</footer>
+
+<script>
+
+    function showError(message) {
+        const errorMessage = document.getElementById("errorMessage");
+
+        errorMessage.textContent = message;
+        errorMessage.classList.add("show");
+
+        document.getElementById("results").classList.remove("show");
+    }
+
+    function calculateAttendance() {
+
+        const attendedInput = document.getElementById("attended");
+        const totalInput = document.getElementById("total");
+        const requiredInput = document.getElementById("required");
+
+        const attended = Number(attendedInput.value);
+        const total = Number(totalInput.value);
+        const required = Number(requiredInput.value);
+
+        const errorMessage = document.getElementById("errorMessage");
+        const results = document.getElementById("results");
+
+        errorMessage.classList.remove("show");
+        results.classList.remove("show");
+
+        if (
+            attendedInput.value === "" ||
+            totalInput.value === "" ||
+            requiredInput.value === ""
+        ) {
+            showError("Please fill in all three fields.");
+            return;
+        }
+
+        if (
+            !Number.isInteger(attended) ||
+            !Number.isInteger(total) ||
+            attended < 0 ||
+            total <= 0 ||
+            attended > total
+        ) {
+            showError("Please enter valid class counts. Attended classes cannot exceed total classes.");
+            return;
+        }
+
+        if (
+            !Number.isFinite(required) ||
+            required <= 0 ||
+            required > 100
+        ) {
+            showError("Required attendance must be greater than 0% and at most 100%.");
+            return;
+        }
+
+        const percentage = (attended / total) * 100;
+
+        let neededText;
+        let missedText;
+
+        if (percentage >= required) {
+
+            neededText = "You have already reached your required attendance.";
+
+        } else if (required === 100) {
+
+            neededText = "You must attend every future class to reach 100%.";
+
+        } else {
+
+            const needed = Math.ceil(
+                (required * total - 100 * attended) / (100 - required)
+            );
+
+            neededText = "You need to attend " + needed +
+                " consecutive classes without missing any to reach your target.";
+        }
+
+        if (required === 100) {
+
+            if (attended === total) {
+                missedText = "You cannot miss any more classes if you want to maintain 100%.";
+            } else {
+                missedText = "You cannot miss any classes. You must attend every future class to reach 100%.";
+            }
+
+        } else {
+
+            const canMiss = Math.max(
+                0,
+                Math.floor((100 * attended / required) - total)
+            );
+
+            if (percentage < required) {
+                missedText = "You cannot miss any more classes until you reach your target.";
+            } else if (canMiss === 0) {
+                missedText = "You cannot miss another class without falling below your target.";
+            } else {
+                missedText = "You can miss up to " + canMiss +
+                    " consecutive classes while staying at or above your target.";
+            }
+        }
+
+        document.getElementById("attendanceValue").textContent =
+            percentage.toFixed(2) + "%";
+
+        document.getElementById("attendanceStatus").textContent =
+            percentage >= required
+                ? "You have reached your required attendance."
+                : "You are below your required attendance.";
+
+        document.getElementById("classesNeeded").textContent = neededText;
+        document.getElementById("classesCanMiss").textContent = missedText;
+
+        results.classList.add("show");
+    }
+
+</script>
+
+</body>
+</html>

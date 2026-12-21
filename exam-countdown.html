@@ -1,0 +1,451 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Exam Countdown | EduNest</title>
+<style>
+:root {
+    --primary:#102A56;
+    --hover:#1b4078;
+    --bg:#F3F5F9;
+    --white:#fff;
+    --text:#17243a;
+    --muted:#64748b;
+    --border:#dce2eb;
+}
+* {box-sizing:border-box}
+body {
+    margin:0;
+    font-family:Arial,sans-serif;
+    background:var(--bg);
+    color:var(--text);
+}
+header {
+    background:white;
+    padding:18px 7%;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    border-bottom:1px solid var(--border);
+}
+.logo {
+    color:var(--primary);
+    font-size:27px;
+    font-weight:800;
+    text-decoration:none;
+}
+nav {display:flex;gap:24px}
+nav a {
+    color:var(--text);
+    text-decoration:none;
+    font-weight:600;
+}
+nav a:hover {color:var(--hover)}
+.hero {
+    text-align:center;
+    padding:45px 20px 25px;
+}
+.hero h1 {
+    color:var(--primary);
+    font-size:38px;
+    margin-bottom:10px;
+}
+.hero p {color:var(--muted)}
+.container {
+    max-width:1050px;
+    margin:20px auto 60px;
+    padding:0 20px;
+}
+.layout {
+    display:grid;
+    grid-template-columns:.9fr 1.1fr;
+    gap:22px;
+}
+.panel {
+    background:white;
+    border:1px solid var(--border);
+    border-radius:16px;
+    padding:25px;
+    box-shadow:0 5px 20px rgba(16,42,86,.05);
+}
+.panel h2 {
+    color:var(--primary);
+    margin-top:0;
+}
+label {
+    display:block;
+    margin:16px 0 7px;
+    font-weight:600;
+}
+input {
+    width:100%;
+    padding:12px;
+    border:1px solid var(--border);
+    border-radius:8px;
+    font-size:15px;
+}
+input:focus {
+    outline:2px solid #9bb8e5;
+    border-color:var(--primary);
+}
+button {
+    border:none;
+    border-radius:8px;
+    padding:12px 16px;
+    cursor:pointer;
+    font-weight:700;
+    font-size:14px;
+}
+.primary {
+    background:var(--primary);
+    color:white;
+    width:100%;
+    margin-top:20px;
+}
+.primary:hover {background:var(--hover)}
+.exam {
+    border:1px solid var(--border);
+    border-left:5px solid var(--primary);
+    padding:17px;
+    border-radius:10px;
+    margin-bottom:14px;
+    background:white;
+}
+.exam h3 {
+    margin:0 0 8px;
+    color:var(--primary);
+}
+.exam p {
+    margin:6px 0;
+    color:var(--muted);
+    font-size:14px;
+}
+.days {
+    font-size:20px;
+    font-weight:800;
+    color:var(--primary);
+    margin-top:12px;
+}
+.actions {
+    display:flex;
+    gap:8px;
+    margin-top:12px;
+}
+.edit {
+    background:#e8eef8;
+    color:var(--primary);
+}
+.delete {
+    background:#feecec;
+    color:#b42318;
+}
+.empty {
+    color:var(--muted);
+    text-align:center;
+    padding:35px 10px;
+}
+.message {
+    margin-top:12px;
+    font-size:14px;
+    color:#b42318;
+}
+.saved {
+    color:#16804a;
+    font-size:13px;
+    margin-top:15px;
+}
+footer {
+    background:var(--primary);
+    color:white;
+    text-align:center;
+    padding:22px;
+}
+@media(max-width:750px) {
+    header {padding:16px 5%}
+    nav {gap:12px}
+    .layout {grid-template-columns:1fr}
+    .hero h1 {font-size:32px}
+}
+@media(max-width:450px) {
+    header {flex-direction:column;gap:14px}
+    nav {flex-wrap:wrap;justify-content:center}
+}
+</style>
+</head>
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest</a>
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#about">About</a>
+    </nav>
+</header>
+
+<section class="hero">
+    <h1>Exam Countdown</h1>
+    <p>Keep track of your upcoming exams and important dates.</p>
+</section>
+
+<main class="container">
+<div class="layout">
+
+<section class="panel">
+    <h2 id="formTitle">Add an Exam</h2>
+
+    <form id="examForm">
+        <label for="examName">Exam Name</label>
+        <input type="text" id="examName"
+               placeholder="e.g. Semester Mathematics"
+               maxlength="80" required>
+
+        <label for="examDate">Exam Date</label>
+        <input type="date" id="examDate" required>
+
+        <button type="submit" class="primary" id="submitBtn">
+            Add Exam
+        </button>
+
+        <button type="button" class="edit"
+                id="cancelBtn"
+                style="display:none;width:100%;margin-top:10px;">
+            Cancel Edit
+        </button>
+
+        <div class="message" id="message" role="alert"></div>
+    </form>
+
+    <p class="saved">✓ Exams are automatically saved in this browser.</p>
+</section>
+
+<section class="panel">
+    <h2>Your Upcoming Exams</h2>
+    <p style="color:#64748b;font-size:14px;">
+        Your exams are arranged by date.
+    </p>
+    <div id="examList"></div>
+</section>
+
+</div>
+</main>
+
+<footer>
+    <p>© 2026 EduNest. Your Student Companion.</p>
+</footer>
+
+<script>
+const STORAGE_KEY = "edunestExamCountdown";
+
+let exams = [];
+let editingId = null;
+
+const form = document.getElementById("examForm");
+const nameInput = document.getElementById("examName");
+const dateInput = document.getElementById("examDate");
+const list = document.getElementById("examList");
+const message = document.getElementById("message");
+
+function todayString() {
+    const today = new Date();
+    const year = today.getFullYear();
+    const month = String(today.getMonth()+1).padStart(2,"0");
+    const day = String(today.getDate()).padStart(2,"0");
+    return `${year}-${month}-${day}`;
+}
+
+dateInput.min = todayString();
+
+function loadExams() {
+    try {
+        const saved = localStorage.getItem(STORAGE_KEY);
+        const parsed = saved ? JSON.parse(saved) : [];
+
+        exams = Array.isArray(parsed) ? parsed.filter(exam =>
+            exam &&
+            typeof exam.id === "string" &&
+            typeof exam.name === "string" &&
+            typeof exam.date === "string" &&
+            /^\d{4}-\d{2}-\d{2}$/.test(exam.date) &&
+            !Number.isNaN(new Date(exam.date + "T00:00:00").getTime())
+        ) : [];
+    } catch {
+        exams = [];
+    }
+}
+
+function saveExams() {
+    try {
+        localStorage.setItem(STORAGE_KEY,JSON.stringify(exams));
+    } catch {
+        message.textContent =
+            "Could not save data. Check your browser storage settings.";
+    }
+}
+
+function escapeHTML(value) {
+    return value.replace(/[&<>"']/g,char => ({
+        "&":"&amp;",
+        "<":"&lt;",
+        ">":"&gt;",
+        '"':"&quot;",
+        "'":"&#039;"
+    })[char]);
+}
+
+function daysRemaining(dateString) {
+    const today = new Date();
+    today.setHours(0,0,0,0);
+
+    const examDate = new Date(dateString + "T00:00:00");
+    return Math.round((examDate-today)/86400000);
+}
+
+function formatDate(dateString) {
+    const date = new Date(dateString + "T00:00:00");
+    return date.toLocaleDateString("en-IN",{
+        day:"numeric",
+        month:"long",
+        year:"numeric"
+    });
+}
+
+function renderExams() {
+    list.innerHTML = "";
+
+    exams.sort((a,b) => a.date.localeCompare(b.date));
+
+    if (exams.length === 0) {
+        list.innerHTML =
+            '<div class="empty">No exams added yet.<br>Add your first exam!</div>';
+        return;
+    }
+
+    exams.forEach(exam => {
+        const remaining = daysRemaining(exam.date);
+
+        let countdownText;
+
+        if (remaining === 0) {
+            countdownText = "Exam is today!";
+        } else if (remaining === 1) {
+            countdownText = "1 day remaining";
+        } else {
+            countdownText = `${remaining} days remaining`;
+        }
+
+        const card = document.createElement("div");
+        card.className = "exam";
+
+        card.innerHTML = `
+            <h3>${escapeHTML(exam.name)}</h3>
+            <p><strong>Exam Date:</strong> ${formatDate(exam.date)}</p>
+            <div class="days">${countdownText}</div>
+            <div class="actions">
+                <button class="edit" data-action="edit" data-id="${exam.id}">
+                    Edit
+                </button>
+                <button class="delete" data-action="delete" data-id="${exam.id}">
+                    Delete
+                </button>
+            </div>
+        `;
+
+        list.appendChild(card);
+    });
+}
+
+form.addEventListener("submit",function(event) {
+    event.preventDefault();
+    message.textContent = "";
+
+    const name = nameInput.value.trim();
+    const date = dateInput.value;
+
+    if (!name || !date) {
+        message.textContent = "Please complete all fields.";
+        return;
+    }
+
+    if (date < todayString()) {
+        message.textContent = "Please select today or a future date.";
+        return;
+    }
+
+    if (editingId) {
+        const exam = exams.find(e => e.id === editingId);
+
+        if (exam) {
+            exam.name = name;
+            exam.date = date;
+        }
+    } else {
+        exams.push({
+            id:Date.now().toString() + Math.random().toString(36).slice(2),
+            name,
+            date
+        });
+    }
+
+    saveExams();
+    resetForm();
+    renderExams();
+});
+
+list.addEventListener("click",function(event) {
+    const button = event.target.closest("button[data-action]");
+    if (!button) return;
+
+    const id = button.dataset.id;
+    const action = button.dataset.action;
+    const exam = exams.find(e => e.id === id);
+
+    if (!exam) return;
+
+    if (action === "delete") {
+        if (!confirm("Delete this exam?")) return;
+
+        exams = exams.filter(e => e.id !== id);
+
+        if (editingId === id) resetForm();
+
+        saveExams();
+        renderExams();
+    }
+
+    if (action === "edit") {
+        editingId = id;
+        nameInput.value = exam.name;
+        dateInput.value = exam.date;
+
+        document.getElementById("formTitle").textContent = "Edit Exam";
+        document.getElementById("submitBtn").textContent = "Save Changes";
+        document.getElementById("cancelBtn").style.display = "block";
+
+        message.textContent = "";
+        window.scrollTo({top:0,behavior:"smooth"});
+    }
+});
+
+function resetForm() {
+    form.reset();
+    editingId = null;
+    dateInput.min = todayString();
+
+    document.getElementById("formTitle").textContent = "Add an Exam";
+    document.getElementById("submitBtn").textContent = "Add Exam";
+    document.getElementById("cancelBtn").style.display = "none";
+
+    message.textContent = "";
+}
+
+document.getElementById("cancelBtn").addEventListener("click",resetForm);
+
+loadExams();
+renderExams();
+</script>
+
+</body>
+</html>

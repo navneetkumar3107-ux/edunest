@@ -1,0 +1,154 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PDF Merger | EduNest</title>
+<script src="https://unpkg.com/pdf-lib/dist/pdf-lib.min.js"></script>
+<style>
+:root{--primary:#102A56;--hover:#1b4078;--bg:#F3F5F9;--text:#263449;--muted:#718096;--border:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.logo{font-size:27px;font-weight:800;color:var(--primary)}
+nav a{color:var(--text);text-decoration:none;margin-left:22px;font-weight:600}
+main{max-width:850px;margin:40px auto;padding:0 20px}
+.intro{text-align:center;margin-bottom:28px}
+.intro h1{font-size:36px;color:var(--primary)}
+.intro p{color:var(--muted);line-height:1.6}
+.panel{background:white;padding:30px;border:1px solid var(--border);border-radius:16px;box-shadow:0 5px 20px #102a560d}
+label{display:block;font-weight:700;margin:18px 0 8px}
+input{width:100%;padding:13px;border:1px solid #ccd3df;border-radius:8px;font-size:15px;background:white}
+button{background:var(--primary);color:white;border:0;border-radius:7px;padding:9px 12px;font-weight:600;cursor:pointer;margin:4px}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.45;cursor:not-allowed}
+.merge{width:100%;padding:14px;font-size:16px;margin-top:20px}
+.remove{background:#b42318}
+#fileList{list-style:none;padding:0;margin-top:18px}
+.file-item{display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap;padding:13px;border:1px solid var(--border);border-radius:9px;margin-top:10px;background:#fafcff}
+.file-name{font-weight:600;overflow-wrap:anywhere;flex:1;min-width:140px}
+.file-actions{display:flex;flex-wrap:wrap;gap:3px}
+#status{line-height:1.6;overflow-wrap:anywhere}
+.download{display:block;text-align:center;background:#16834a;color:white;padding:13px;border-radius:8px;text-decoration:none;margin-top:15px;font-weight:700}
+.hint{color:var(--muted);font-size:13px;line-height:1.5}
+footer{text-align:center;padding:25px;margin-top:45px;background:white;color:var(--muted)}
+@media(max-width:600px){header{padding:16px 5%;flex-wrap:wrap;gap:12px}nav a{margin-left:12px;font-size:14px}.intro h1{font-size:29px}.panel{padding:22px 17px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">EduNest</div>
+<nav><a href="index.html">Home</a><a href="index.html">Tools</a><a href="index.html#about">About</a></nav>
+</header>
+<main>
+<div class="intro">
+<h1>PDF Merger</h1>
+<p>Combine multiple PDF files into one organised document.</p>
+</div>
+<section class="panel">
+<label for="pdfInput">Select PDF files</label>
+<input type="file" id="pdfInput" accept=".pdf,application/pdf" multiple>
+<p class="hint">You can select more files later. Arrange them in the order you want before merging.</p>
+<p id="fileCount">No PDFs selected.</p>
+<ul id="fileList"></ul>
+<button id="mergeBtn" class="merge" type="button">Merge PDFs</button>
+<p id="status" aria-live="polite"></p>
+<a id="downloadLink" class="download" style="display:none">Download Merged PDF</a>
+</section>
+</main>
+<footer>© 2026 EduNest. Built for students.</footer>
+
+<script>
+let selectedFiles=[];
+let outputURL=null;
+const input=document.getElementById("pdfInput");
+const list=document.getElementById("fileList");
+const count=document.getElementById("fileCount");
+const status=document.getElementById("status");
+const mergeBtn=document.getElementById("mergeBtn");
+const download=document.getElementById("downloadLink");
+
+input.addEventListener("change",function(){
+Array.from(this.files).forEach(file=>{
+if(file.type!=="application/pdf"&&!file.name.toLowerCase().endsWith(".pdf"))return;
+const exists=selectedFiles.some(f=>f.name===file.name&&f.size===file.size&&f.lastModified===file.lastModified);
+if(!exists)selectedFiles.push(file);
+});
+this.value="";
+renderFiles();
+status.textContent="";
+hideDownload();
+});
+
+function hideDownload(){
+download.style.display="none";
+download.removeAttribute("href");
+if(outputURL){URL.revokeObjectURL(outputURL);outputURL=null}
+}
+
+function renderFiles(){
+list.innerHTML="";
+selectedFiles.forEach((file,index)=>{
+const li=document.createElement("li");
+li.className="file-item";
+const name=document.createElement("span");
+name.className="file-name";
+name.textContent=(index+1)+". "+file.name+" ("+(file.size/1024).toFixed(1)+" KB)";
+const actions=document.createElement("div");
+actions.className="file-actions";
+
+const up=document.createElement("button");
+up.type="button";up.textContent="↑";up.title="Move up";up.disabled=index===0;
+up.onclick=()=>moveFile(index,-1);
+
+const down=document.createElement("button");
+down.type="button";down.textContent="↓";down.title="Move down";down.disabled=index===selectedFiles.length-1;
+down.onclick=()=>moveFile(index,1);
+
+const remove=document.createElement("button");
+remove.type="button";remove.textContent="Remove";remove.className="remove";
+remove.onclick=()=>{selectedFiles.splice(index,1);renderFiles();hideDownload();status.textContent=""};
+
+actions.append(up,down,remove);
+li.append(name,actions);
+list.appendChild(li);
+});
+count.textContent=selectedFiles.length+(selectedFiles.length===1?" PDF selected.":" PDFs selected.");
+}
+
+function moveFile(index,direction){
+const target=index+direction;
+if(target<0||target>=selectedFiles.length)return;
+[selectedFiles[index],selectedFiles[target]]=[selectedFiles[target],selectedFiles[index]];
+renderFiles();hideDownload();status.textContent="";
+}
+
+mergeBtn.addEventListener("click",async()=>{
+if(selectedFiles.length<2){status.textContent="Please select at least two PDF files.";return}
+if(!window.PDFLib){status.textContent="PDF library failed to load. Check your internet connection.";return}
+mergeBtn.disabled=true;hideDownload();
+try{
+const merged=await PDFLib.PDFDocument.create();
+for(let i=0;i<selectedFiles.length;i++){
+status.textContent="Processing PDF "+(i+1)+" of "+selectedFiles.length+"...";
+const bytes=await selectedFiles[i].arrayBuffer();
+const pdf=await PDFLib.PDFDocument.load(bytes);
+const pages=await merged.copyPages(pdf,pdf.getPageIndices());
+pages.forEach(page=>merged.addPage(page));
+}
+const bytes=await merged.save();
+const blob=new Blob([bytes],{type:"application/pdf"});
+outputURL=URL.createObjectURL(blob);
+download.href=outputURL;
+download.download="EduNest-Merged.pdf";
+download.style.display="block";
+status.textContent="PDFs merged successfully! Total files: "+selectedFiles.length+".";
+}catch(error){
+console.error(error);
+status.textContent="Unable to merge PDFs. Check that all files are valid and not password-protected.";
+}finally{mergeBtn.disabled=false}
+});
+</script>
+</body>
+</html>

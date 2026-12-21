@@ -1,0 +1,227 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Image Resizer | EduNest</title>
+<style>
+:root{--primary:#102A56;--hover:#1b4078;--bg:#F3F5F9;--text:#263449;--muted:#718096;--border:#e2e8f0}
+*{box-sizing:border-box}
+body{margin:0;font-family:Arial,sans-serif;background:var(--bg);color:var(--text)}
+header{background:white;padding:18px 7%;display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--border)}
+.logo{font-size:27px;font-weight:800;color:var(--primary)}
+nav a{color:var(--text);text-decoration:none;margin-left:22px;font-weight:600}
+main{max-width:950px;margin:40px auto;padding:0 20px}
+.intro{text-align:center;margin-bottom:28px}
+.intro h1{font-size:36px;color:var(--primary)}
+.intro p{color:var(--muted);line-height:1.6}
+.layout{display:grid;grid-template-columns:1fr 1fr;gap:22px}
+.panel{background:white;padding:26px;border:1px solid var(--border);border-radius:15px;box-shadow:0 5px 20px #102a560d}
+h2{font-size:21px;color:var(--primary);margin-top:0}
+label{display:block;font-weight:700;margin:16px 0 8px}
+input,select{width:100%;padding:12px;border:1px solid #ccd3df;border-radius:8px;font-size:15px;background:white}
+input[type=checkbox]{width:auto;margin-right:7px}
+input[type=range]{padding:0}
+button{width:100%;padding:14px;background:var(--primary);color:white;border:0;border-radius:8px;font-size:16px;font-weight:700;cursor:pointer;margin-top:20px}
+button:hover{background:var(--hover)}
+button:disabled{opacity:.55;cursor:not-allowed}
+.hint{font-size:13px;color:var(--muted);line-height:1.5}
+#status,#resultStatus{line-height:1.6;overflow-wrap:anywhere}
+#preview{display:block;max-width:100%;max-height:300px;object-fit:contain;margin:15px auto;border:1px solid var(--border);border-radius:8px}
+.download{display:block;text-align:center;background:#16834a;color:white;padding:13px;border-radius:8px;text-decoration:none;margin-top:15px;font-weight:700}
+.notice{background:#fff6df;padding:13px;border-radius:8px;color:#72551a;font-size:13px;line-height:1.6;margin-top:20px}
+footer{text-align:center;padding:25px;margin-top:45px;background:white;color:var(--muted)}
+@media(max-width:700px){header{padding:16px 5%;flex-wrap:wrap;gap:12px}nav a{margin-left:12px;font-size:14px}.layout{grid-template-columns:1fr}.intro h1{font-size:29px}.panel{padding:22px 17px}}
+</style>
+</head>
+<body>
+<header>
+<div class="logo">EduNest</div>
+<nav><a href="index.html">Home</a><a href="index.html">Tools</a><a href="index.html#about">About</a></nav>
+</header>
+<main>
+<div class="intro">
+<h1>Image Resizer</h1>
+<p>Resize photographs, signatures and images for online applications.</p>
+</div>
+
+<div class="layout">
+<section class="panel">
+<h2>Image Settings</h2>
+<label for="mode">1. Select resizing mode</label>
+<select id="mode">
+<option value="photo">Application Photo</option>
+<option value="signature">Application Signature</option>
+<option value="custom">Custom Image</option>
+</select>
+
+<label for="imageInput">2. Select your image</label>
+<input type="file" id="imageInput" accept="image/jpeg,image/png,image/webp">
+
+<div id="settings" style="display:none">
+<label for="width">Width (pixels)</label>
+<input type="number" id="width" min="1" placeholder="Enter width">
+<label for="height">Height (pixels)</label>
+<input type="number" id="height" min="1" placeholder="Enter height">
+
+<label><input type="checkbox" id="ratio" checked> Maintain aspect ratio</label>
+
+<label for="targetSize">Maximum file size (KB)</label>
+<input type="number" id="targetSize" min="1" placeholder="Example: 50">
+<p class="hint">The tool will try to reach your target size. Exact results are not guaranteed.</p>
+
+<label for="format">Output format</label>
+<select id="format">
+<option value="image/jpeg">JPG</option>
+<option value="image/png">PNG</option>
+<option value="image/webp">WebP</option>
+</select>
+
+<label for="quality">Image quality: <span id="qualityValue">85%</span></label>
+<input type="range" id="quality" min="10" max="100" value="85">
+
+<button id="resizeBtn" type="button">Resize Image</button>
+</div>
+<p id="status" aria-live="polite"></p>
+<div class="notice"><strong>Reminder:</strong> Check the required dimensions and file-size limit in your application instructions before resizing.</div>
+</section>
+
+<section class="panel" id="result" style="display:none">
+<h2>Resized Image</h2>
+<img id="preview" alt="Resized image preview">
+<p id="originalInfo"></p>
+<p id="newInfo"></p>
+<p id="resultStatus"></p>
+<a id="downloadLink" class="download">Download Image</a>
+</section>
+</div>
+</main>
+<footer>© 2026 EduNest. Built for students.</footer>
+
+<script>
+const $=id=>document.getElementById(id);
+let originalImage=null,originalFile=null,outputURL=null;
+const mode=$("mode"),settings=$("settings"),result=$("result");
+const imageInput=$("imageInput"),widthInput=$("width"),heightInput=$("height"),ratioInput=$("ratio");
+
+function clearOutput(){
+if(outputURL)URL.revokeObjectURL(outputURL);
+outputURL=null;
+result.style.display="none";
+}
+
+imageInput.addEventListener("change",()=>{
+const file=imageInput.files[0];
+originalImage=null;originalFile=null;
+settings.style.display="none";clearOutput();$("status").textContent="";
+if(!file)return;
+if(!["image/jpeg","image/png","image/webp"].includes(file.type)){
+$("status").textContent="Please select a JPG, PNG or WebP image.";return;
+}
+const url=URL.createObjectURL(file);
+const img=new Image();
+img.onload=()=>{
+originalImage=img;originalFile=file;
+widthInput.value=img.naturalWidth;heightInput.value=img.naturalHeight;
+settings.style.display="block";
+$("status").textContent="Image loaded: "+img.naturalWidth+" × "+img.naturalHeight+" pixels.";
+URL.revokeObjectURL(url);
+};
+img.onerror=()=>{URL.revokeObjectURL(url);$("status").textContent="Unable to load this image.";};
+img.src=url;
+});
+
+mode.addEventListener("change",()=>{
+clearOutput();$("status").textContent="";
+if(originalImage){
+widthInput.value=originalImage.naturalWidth;
+heightInput.value=originalImage.naturalHeight;
+}
+if(mode.value==="custom")ratioInput.checked=true;
+else ratioInput.checked=false;
+$("format").value="image/jpeg";
+$("targetSize").value="";
+});
+
+$("quality").addEventListener("input",()=>{
+$("qualityValue").textContent=$("quality").value+"%";
+});
+
+widthInput.addEventListener("input",()=>{
+if(ratioInput.checked&&originalImage){
+heightInput.value=Math.max(1,Math.round(Number(widthInput.value)*originalImage.naturalHeight/originalImage.naturalWidth));
+}
+});
+heightInput.addEventListener("input",()=>{
+if(ratioInput.checked&&originalImage){
+widthInput.value=Math.max(1,Math.round(Number(heightInput.value)*originalImage.naturalWidth/originalImage.naturalHeight));
+}
+});
+
+function canvasToBlob(canvas,format,quality){
+return new Promise(resolve=>canvas.toBlob(resolve,format,quality));
+}
+
+$("resizeBtn").addEventListener("click",async()=>{
+if(!originalImage){$("status").textContent="Please select an image first.";return}
+let width=Number(widthInput.value),height=Number(heightInput.value);
+const targetText=$("targetSize").value.trim();
+const targetKB=Number(targetText),format=$("format").value;
+const startingQuality=Number($("quality").value)/100;
+
+if(!Number.isSafeInteger(width)||!Number.isSafeInteger(height)||width<1||height<1){
+$("status").textContent="Enter valid whole-number dimensions.";return;
+}
+if(width>10000||height>10000||width*height>40000000){
+$("status").textContent="Dimensions are too large. Please use a smaller image size.";return;
+}
+if(targetText&&(!Number.isFinite(targetKB)||targetKB<=0)){
+$("status").textContent="Enter a valid maximum file size.";return;
+}
+
+const button=$("resizeBtn");
+button.disabled=true;clearOutput();$("status").textContent="Resizing image...";
+
+try{
+const canvas=document.createElement("canvas"),context=canvas.getContext("2d");
+let currentWidth=width,currentHeight=height,blob=null;
+const hasTarget=targetText!=="";
+const maxAttempts=hasTarget&&format!=="image/png"?12:1;
+
+for(let attempt=0;attempt<maxAttempts;attempt++){
+canvas.width=currentWidth;canvas.height=currentHeight;
+context.clearRect(0,0,currentWidth,currentHeight);
+if(format==="image/jpeg"){context.fillStyle="#ffffff";context.fillRect(0,0,currentWidth,currentHeight)}
+context.drawImage(originalImage,0,0,currentWidth,currentHeight);
+const quality=Math.max(0.1,startingQuality-attempt*0.08);
+blob=await canvasToBlob(canvas,format,quality);
+if(!blob)throw new Error("Image conversion failed.");
+if(!hasTarget||blob.size<=targetKB*1024)break;
+if(attempt>=4){
+currentWidth=Math.max(1,Math.round(currentWidth*0.85));
+currentHeight=Math.max(1,Math.round(currentHeight*0.85));
+}
+}
+canvas.width=0;canvas.height=0;
+outputURL=URL.createObjectURL(blob);
+$("preview").src=outputURL;
+$("originalInfo").textContent="Original size: "+(originalFile.size/1024).toFixed(2)+" KB";
+$("newInfo").textContent="New size: "+(blob.size/1024).toFixed(2)+" KB | Dimensions: "+currentWidth+" × "+currentHeight+" pixels";
+
+if(!hasTarget)$("resultStatus").textContent="Image resized successfully.";
+else if(format==="image/png")$("resultStatus").textContent=blob.size<=targetKB*1024?"Target size reached.":"Target not reached. PNG quality adjustment is not supported by the browser.";
+else $("resultStatus").textContent=blob.size<=targetKB*1024?"Success! Target file size achieved.":"Target not reached. Try smaller dimensions or a higher KB limit.";
+
+const extension=format==="image/jpeg"?"jpg":format.split("/")[1];
+$("downloadLink").href=outputURL;
+$("downloadLink").download="EduNest-Resized."+extension;
+result.style.display="block";
+$("status").textContent="Resizing completed!";
+}catch(error){
+$("status").textContent=error.message||"Something went wrong.";
+}finally{button.disabled=false}
+});
+</script>
+</body>
+</html>

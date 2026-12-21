@@ -1,0 +1,652 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="description" content="Calculate your average CGPA across semesters with the free EduNest CGPA Calculator.">
+    <title>CGPA Calculator | EduNest</title>
+
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #102A56;
+            --primary-hover: #1B417A;
+            --background: #F3F5F9;
+            --white: #FFFFFF;
+            --text: #172033;
+            --muted: #64748B;
+            --border: #E2E8F0;
+            --success: #15803D;
+        }
+
+        body {
+            font-family: Arial, sans-serif;
+            background: var(--background);
+            color: var(--text);
+            line-height: 1.6;
+        }
+
+        /* HEADER */
+
+        header {
+            background: white;
+            padding: 19px 8%;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .logo {
+            font-size: 27px;
+            font-weight: 800;
+            color: var(--primary);
+            text-decoration: none;
+            letter-spacing: -1px;
+        }
+
+        nav a {
+            color: #334155;
+            text-decoration: none;
+            margin-left: 25px;
+            font-size: 15px;
+            font-weight: 600;
+        }
+
+        nav a:hover {
+            color: var(--primary-hover);
+        }
+
+        /* PAGE */
+
+        .page {
+            max-width: 1050px;
+            margin: auto;
+            padding: 35px 20px 70px;
+        }
+
+        .breadcrumb {
+            font-size: 14px;
+            color: var(--muted);
+            margin-bottom: 25px;
+        }
+
+        .breadcrumb a {
+            color: var(--primary);
+            text-decoration: none;
+        }
+
+        .page-heading {
+            text-align: center;
+            margin-bottom: 35px;
+        }
+
+        .tag {
+            display: inline-block;
+            background: #E5ECF7;
+            color: var(--primary);
+            padding: 6px 14px;
+            border-radius: 30px;
+            font-size: 12px;
+            font-weight: bold;
+            letter-spacing: 1px;
+            margin-bottom: 14px;
+        }
+
+        .page-heading h1 {
+            font-size: 38px;
+            color: var(--primary);
+            margin-bottom: 12px;
+        }
+
+        .page-heading p {
+            color: var(--muted);
+            max-width: 600px;
+            margin: auto;
+        }
+
+        /* MAIN LAYOUT */
+
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.5fr 1fr;
+            gap: 25px;
+            align-items: start;
+        }
+
+        .calculator-card,
+        .info-card {
+            background: white;
+            border: 1px solid var(--border);
+            border-radius: 17px;
+            padding: 30px;
+            box-shadow: 0 8px 25px rgba(16, 42, 86, 0.05);
+        }
+
+        .calculator-card h2,
+        .info-card h2 {
+            color: var(--primary);
+            font-size: 21px;
+            margin-bottom: 8px;
+        }
+
+        .card-description {
+            color: var(--muted);
+            font-size: 14px;
+            margin-bottom: 24px;
+        }
+
+        /* INPUTS */
+
+        label {
+            display: block;
+            font-weight: bold;
+            font-size: 14px;
+            margin-bottom: 8px;
+            color: #334155;
+        }
+
+        input {
+            width: 100%;
+            padding: 13px;
+            border: 1px solid #CBD5E1;
+            border-radius: 9px;
+            font-size: 16px;
+            outline: none;
+            background: white;
+        }
+
+        input:focus {
+            border-color: var(--primary);
+            box-shadow: 0 0 0 3px rgba(16, 42, 86, 0.1);
+        }
+
+        .semester-control {
+            display: flex;
+            gap: 12px;
+            margin-bottom: 25px;
+        }
+
+        .semester-control input {
+            flex: 1;
+            min-width: 0;
+        }
+
+        button {
+            border: none;
+            cursor: pointer;
+            border-radius: 9px;
+            font-size: 15px;
+            font-weight: bold;
+            transition: 0.2s ease;
+        }
+
+        .generate-btn {
+            background: #E5ECF7;
+            color: var(--primary);
+            padding: 0 17px;
+        }
+
+        .generate-btn:hover {
+            background: #D5E1F1;
+        }
+
+        /* SEMESTER FIELDS */
+
+        .semester-fields {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 16px;
+            margin-bottom: 25px;
+        }
+
+        .semester-input label {
+            margin-bottom: 7px;
+        }
+
+        .calculate-btn {
+            width: 100%;
+            padding: 15px;
+            background: var(--primary);
+            color: white;
+            font-size: 16px;
+            box-shadow: 0 5px 14px rgba(16, 42, 86, 0.15);
+        }
+
+        .calculate-btn:hover {
+            background: var(--primary-hover);
+            transform: translateY(-2px);
+        }
+
+        /* RESULT */
+
+        .result-box {
+            display: none;
+            margin-top: 25px;
+            padding: 23px;
+            border-radius: 13px;
+            background: #ECFDF3;
+            border: 1px solid #BBF7D0;
+            text-align: center;
+        }
+
+        .result-box.show {
+            display: block;
+        }
+
+        .result-label {
+            color: #166534;
+            font-weight: bold;
+            font-size: 14px;
+        }
+
+        .result-value {
+            font-size: 42px;
+            font-weight: 800;
+            color: var(--success);
+            margin: 7px 0;
+        }
+
+        .result-note {
+            color: #166534;
+            font-size: 13px;
+        }
+
+        .error-message {
+            display: none;
+            margin-top: 15px;
+            padding: 12px;
+            border-radius: 8px;
+            color: #B91C1C;
+            background: #FEF2F2;
+            font-size: 14px;
+        }
+
+        .error-message.show {
+            display: block;
+        }
+
+        /* INFORMATION */
+
+        .info-section {
+            margin-bottom: 25px;
+        }
+
+        .info-section:last-child {
+            margin-bottom: 0;
+        }
+
+        .info-section h3 {
+            font-size: 15px;
+            color: var(--primary);
+            margin-bottom: 8px;
+        }
+
+        .info-section p {
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .formula {
+            background: #F3F5F9;
+            padding: 15px;
+            border-radius: 9px;
+            text-align: center;
+            font-weight: bold;
+            color: var(--primary);
+            margin-top: 10px;
+            font-size: 14px;
+        }
+
+        .example {
+            background: #F8FAFC;
+            border: 1px solid var(--border);
+            padding: 14px;
+            border-radius: 9px;
+            color: var(--muted);
+            font-size: 14px;
+        }
+
+        .back-link {
+            display: block;
+            text-align: center;
+            margin-top: 30px;
+            color: var(--primary);
+            font-weight: bold;
+            text-decoration: none;
+        }
+
+        .back-link:hover {
+            text-decoration: underline;
+        }
+
+        /* FOOTER */
+
+        footer {
+            background: var(--primary);
+            color: white;
+            text-align: center;
+            padding: 30px 20px;
+        }
+
+        footer p {
+            font-size: 14px;
+            opacity: 0.85;
+        }
+
+        /* RESPONSIVE */
+
+        @media (max-width: 750px) {
+            header {
+                flex-direction: column;
+                gap: 15px;
+            }
+
+            nav a {
+                margin: 0 9px;
+            }
+
+            .main-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .page-heading h1 {
+                font-size: 32px;
+            }
+        }
+
+        @media (max-width: 450px) {
+            .page {
+                padding: 25px 14px 50px;
+            }
+
+            .calculator-card,
+            .info-card {
+                padding: 22px 18px;
+            }
+
+            .semester-fields {
+                grid-template-columns: 1fr;
+            }
+
+            .semester-control {
+                flex-direction: column;
+            }
+
+            .generate-btn {
+                padding: 13px;
+            }
+
+            .page-heading h1 {
+                font-size: 28px;
+            }
+
+            .result-value {
+                font-size: 36px;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+<header>
+    <a href="index.html" class="logo">EduNest.</a>
+
+    <nav>
+        <a href="index.html">Home</a>
+        <a href="index.html#tools">Tools</a>
+        <a href="index.html#about">About</a>
+    </nav>
+</header>
+
+<main class="page">
+
+    <div class="breadcrumb">
+        <a href="index.html">Home</a> /
+        <a href="index.html#tools">Calculators</a> /
+        CGPA Calculator
+    </div>
+
+    <div class="page-heading">
+        <span class="tag">STUDENT CALCULATOR</span>
+        <h1>CGPA Calculator</h1>
+        <p>
+            Calculate your average CGPA across semesters quickly
+            and easily with EduNest.
+        </p>
+    </div>
+
+    <div class="main-layout">
+
+        <section class="calculator-card">
+
+            <h2>Calculate Your CGPA</h2>
+
+            <p class="card-description">
+                Enter your semester grades to calculate your average CGPA.
+            </p>
+
+            <label for="semesterCount">Number of Semesters</label>
+
+            <div class="semester-control">
+                <input
+                    type="number"
+                    id="semesterCount"
+                    min="1"
+                    max="20"
+                    value="3"
+                >
+
+                <button class="generate-btn" type="button"
+                    onclick="generateFields()">
+                    Generate Fields
+                </button>
+            </div>
+
+            <div class="semester-fields" id="semesterFields"></div>
+
+            <button class="calculate-btn" type="button"
+                onclick="calculateCGPA()">
+                Calculate CGPA
+            </button>
+
+            <div class="error-message" id="errorMessage"
+                role="alert"></div>
+
+            <div class="result-box" id="resultBox" aria-live="polite">
+                <div class="result-label">YOUR AVERAGE CGPA</div>
+                <div class="result-value" id="resultValue">0.00</div>
+                <div class="result-note">
+                    Calculated from your entered semester grades.
+                </div>
+            </div>
+
+        </section>
+
+        <aside class="info-card">
+
+            <div class="info-section">
+                <h2>How It Works</h2>
+                <p>
+                    Enter the CGPA obtained in each semester.
+                    Select the number of semesters and calculate
+                    your average.
+                </p>
+            </div>
+
+            <div class="info-section">
+                <h3>CGPA Formula</h3>
+                <p>Add all semester CGPAs and divide the sum
+                    by the number of semesters.</p>
+
+                <div class="formula">
+                    Average CGPA = Sum of CGPAs ÷ Number of Semesters
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Example</h3>
+                <div class="example">
+                    Semester 1: 8.0<br>
+                    Semester 2: 9.0<br>
+                    Semester 3: 7.0<br><br>
+                    Average = (8 + 9 + 7) ÷ 3<br>
+                    <strong>CGPA = 8.00</strong>
+                </div>
+            </div>
+
+            <div class="info-section">
+                <h3>Important Note</h3>
+                <p>
+                    This calculator uses a simple average.
+                    If your semesters have different total credits,
+                    your institution's credit-weighted CGPA method
+                    may give a different result.
+                </p>
+            </div>
+
+        </aside>
+
+    </div>
+
+    <a href="index.html" class="back-link">
+        ← Back to EduNest Home
+    </a>
+
+</main>
+
+<footer>
+    <p>© 2026 EduNest. Built to make student life easier.</p>
+</footer>
+
+<script>
+
+    function generateFields() {
+
+        const countInput = document.getElementById("semesterCount");
+        const count = Number(countInput.value);
+
+        const fieldsContainer = document.getElementById("semesterFields");
+        const resultBox = document.getElementById("resultBox");
+        const errorMessage = document.getElementById("errorMessage");
+
+        resultBox.classList.remove("show");
+        errorMessage.classList.remove("show");
+        fieldsContainer.innerHTML = "";
+
+        if (
+            countInput.value === "" ||
+            !Number.isInteger(count) ||
+            count < 1 ||
+            count > 20
+        ) {
+            showError("Please enter a whole number between 1 and 20.");
+            return;
+        }
+
+        for (let i = 1; i <= count; i++) {
+
+            const wrapper = document.createElement("div");
+            wrapper.className = "semester-input";
+
+            const label = document.createElement("label");
+            label.textContent = "Semester " + i;
+            label.htmlFor = "semester" + i;
+
+            const input = document.createElement("input");
+            input.type = "number";
+            input.id = "semester" + i;
+            input.min = "0";
+            input.max = "10";
+            input.step = "0.01";
+            input.placeholder = "Enter CGPA";
+
+            wrapper.appendChild(label);
+            wrapper.appendChild(input);
+
+            fieldsContainer.appendChild(wrapper);
+        }
+    }
+
+    function showError(message) {
+
+        const errorMessage = document.getElementById("errorMessage");
+
+        errorMessage.textContent = message;
+        errorMessage.classList.add("show");
+
+        document.getElementById("resultBox").classList.remove("show");
+    }
+
+    function calculateCGPA() {
+
+        const count = Number(
+            document.getElementById("semesterCount").value
+        );
+
+        const errorMessage = document.getElementById("errorMessage");
+        const resultBox = document.getElementById("resultBox");
+
+        errorMessage.classList.remove("show");
+        resultBox.classList.remove("show");
+
+        if (
+            !Number.isInteger(count) ||
+            count < 1 ||
+            count > 20
+        ) {
+            showError("Please enter a valid number of semesters and generate the fields.");
+            return;
+        }
+
+        const inputs = document.querySelectorAll(".semester-input input");
+
+        if (inputs.length !== count) {
+            showError("Please click Generate Fields before calculating.");
+            return;
+        }
+
+        let total = 0;
+
+        for (let i = 0; i < inputs.length; i++) {
+
+            const value = inputs[i].value;
+            const cgpa = Number(value);
+
+            if (
+                value === "" ||
+                !Number.isFinite(cgpa) ||
+                cgpa < 0 ||
+                cgpa > 10
+            ) {
+                showError(
+                    "Please enter a valid CGPA between 0 and 10 for every semester."
+                );
+                return;
+            }
+
+            total += cgpa;
+        }
+
+        const average = total / count;
+
+        document.getElementById("resultValue").textContent =
+            average.toFixed(2);
+
+        resultBox.classList.add("show");
+    }
+
+    // Create three semester fields when the page opens.
+    generateFields();
+
+</script>
+
+</body>
+</html>
